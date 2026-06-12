@@ -1,0 +1,58 @@
+<Window x:Class="WpfFiler.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WpfFiler.Views"
+        xmlns:conv="clr-namespace:WpfFiler.Converters"
+        Title="WpfFiler" Height="600" Width="1000"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <conv:ViewModeToVisibilityConverter x:Key="ViewModeToVisibility"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- メニュー -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="ファイル(_F)">
+                <MenuItem Header="新規フォルダ(_N)" Command="{Binding NewFolderCommand}" InputGestureText="F7"/>
+                <Separator/>
+                <MenuItem Header="終了(_X)" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="編集(_E)">
+                <MenuItem Header="コピー(_C)" Command="{Binding CopyCommand}" InputGestureText="F5"/>
+                <MenuItem Header="移動(_M)" Command="{Binding MoveCommand}"/>
+                <MenuItem Header="削除(_D)" Command="{Binding DeleteCommand}" InputGestureText="Del"/>
+            </MenuItem>
+            <MenuItem Header="表示(_V)">
+                <MenuItem Header="リスト/サムネイル切替" InputGestureText="F6"
+                          Command="{Binding ActivePane.ToggleViewModeCommand}"/>
+                <MenuItem Header="更新"
+                          Command="{Binding ActivePane.RefreshCommand}"/>
+            </MenuItem>
+            <MenuItem Header="ツール(_T)">
+                <MenuItem Header="圧縮 (ZIP)" Command="{Binding CompressCommand}"/>
+                <MenuItem Header="展開" Command="{Binding ExtractCommand}"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ステータスバー -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Content="{Binding StatusText}"/>
+        </StatusBar>
+
+        <!-- 2ペイン -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <local:PaneView Grid.Column="0" DataContext="{Binding LeftPane}"
+                            x:Name="LeftPaneView" PaneFocused="LeftPane_Focused"/>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Gray"/>
+            <local:PaneView Grid.Column="2" DataContext="{Binding RightPane}"
+                            x:Name="RightPaneView" PaneFocused="RightPane_Focused"/>
+        </Grid>
+    </DockPanel>
+</Window>
