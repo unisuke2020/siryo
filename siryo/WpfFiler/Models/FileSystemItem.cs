@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows.Media;
 
 namespace WpfFiler.Models;
 
-public class FileSystemItem
+public class FileSystemItem : INotifyPropertyChanged
 {
     public string Name { get; init; } = "";
     public string FullPath { get; init; } = "";
@@ -11,7 +13,13 @@ public class FileSystemItem
     public DateTime LastModified { get; init; }
     public bool IsDirectory { get; init; }
     public string Extension { get; init; } = "";
-    public ImageSource? Thumbnail { get; set; }
+
+    private ImageSource? _thumbnail;
+    public ImageSource? Thumbnail
+    {
+        get => _thumbnail;
+        set { _thumbnail = value; OnPropertyChanged(); }
+    }
 
     public string DisplaySize => IsDirectory
         ? "<DIR>"
@@ -40,4 +48,8 @@ public class FileSystemItem
         LastModified = di.LastWriteTime,
         IsDirectory = true
     };
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    protected void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

@@ -77,6 +77,9 @@ public class PaneViewModel : INotifyPropertyChanged
 
     public void Refresh() => LoadItems();
 
+    private static readonly HashSet<string> ImageExtensions =
+        [".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"];
+
     private void LoadItems()
     {
         Items.Clear();
@@ -85,9 +88,33 @@ public class PaneViewModel : INotifyPropertyChanged
             foreach (var dir in Directory.GetDirectories(CurrentPath).OrderBy(d => d))
                 Items.Add(FileSystemItem.FromDirectoryInfo(new DirectoryInfo(dir)));
             foreach (var file in Directory.GetFiles(CurrentPath).OrderBy(f => f))
-                Items.Add(FileSystemItem.FromFileInfo(new FileInfo(file)));
+            {
+                var item = FileSystemItem.FromFileInfo(new FileInfo(file));
+                Items.Add(item);
+                if (ImageExtensions.Contains(item.Extension))
+                    LoadThumbnailAsync(item);
+            }
         }
         catch (UnauthorizedAccessException) { }
+    }
+
+    private static void LoadThumbnailAsync(FileSystemItem item)
+    {
+        Task.Run(() =>
+        {
+            try
+            {
+                var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(item.FullPath);
+                bitmap.DecodePixelWidth = 64;
+                bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                System.Windows.Application.Current.Dispatcher.Invoke(() => item.Thumbnail = bitmap);
+            }
+            catch { }
+        });
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
